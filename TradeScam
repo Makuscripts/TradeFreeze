@@ -1,0 +1,181 @@
+-- Services
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+
+-- Remove previous GUI if exists
+local existing = CoreGui:FindFirstChild("MakuScriptsGUI")
+if existing then existing:Destroy() end
+
+-- Create GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MakuScriptsGUI"
+ScreenGui.Parent = CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+
+-- Main Frame
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 300, 0, 200)
+Frame.Position = UDim2.new(0.5, -150, 0.5, -100)
+Frame.BackgroundColor3 = Color3.fromRGB(50, 0, 0)
+Frame.BorderSizePixel = 0
+Frame.BackgroundTransparency = 0.1
+Frame.Parent = ScreenGui
+Frame.Active = true
+Frame.Draggable = true
+
+-- UICorner
+local UICorner = Instance.new("UICorner", Frame)
+UICorner.CornerRadius = UDim.new(0, 8)
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Text = "MakuScripts"
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(255, 0, 0)
+Title.TextStrokeTransparency = 0
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.Parent = Frame
+
+-- X Button
+local Close = Instance.new("TextButton")
+Close.Text = "X"
+Close.Size = UDim2.new(0, 30, 0, 30)
+Close.Position = UDim2.new(1, -35, 0, 0)
+Close.BackgroundColor3 = Color3.fromRGB(100, 0, 0)
+Close.TextColor3 = Color3.new(1, 1, 1)
+Close.Font = Enum.Font.GothamBold
+Close.TextSize = 16
+Close.Parent = Frame
+
+local UICornerClose = Instance.new("UICorner", Close)
+UICornerClose.CornerRadius = UDim.new(0, 8)
+
+-- Freeze state variable
+local freezeState = false
+
+-- Toggle Button (Show GUI)
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Text = "Show GUI"
+ToggleButton.Size = UDim2.new(0, 100, 0, 30)
+ToggleButton.Position = UDim2.new(0, 10, 0, 10)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
+ToggleButton.TextColor3 = Color3.new(1, 1, 1)
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.TextSize = 14
+ToggleButton.Parent = ScreenGui
+ToggleButton.Visible = false
+
+local UICornerToggleBtn = Instance.new("UICorner", ToggleButton)
+UICornerToggleBtn.CornerRadius = UDim.new(0, 8)
+
+-- Update X button to hide main frame, show toggle, and flip freeze state
+Close.MouseButton1Click:Connect(function()
+	Frame.Visible = false
+	ToggleButton.Visible = true
+
+	-- Flip freezeState and update button text
+	freezeState = not freezeState
+	if freezeState then
+		FreezeToggle.Text = "Freeze Trade: ON"
+	else
+		FreezeToggle.Text = "Freeze Trade: OFF"
+	end
+end)
+
+-- Show GUI again when toggle button clicked
+ToggleButton.MouseButton1Click:Connect(function()
+	Frame.Visible = true
+	ToggleButton.Visible = false
+end)
+
+-- Dropdown Label
+local PlayerLabel = Instance.new("TextLabel")
+PlayerLabel.Text = "Select Player"
+PlayerLabel.Position = UDim2.new(0, 10, 0, 40)
+PlayerLabel.Size = UDim2.new(0, 280, 0, 20)
+PlayerLabel.BackgroundTransparency = 1
+PlayerLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+PlayerLabel.Font = Enum.Font.Gotham
+PlayerLabel.TextSize = 14
+PlayerLabel.TextXAlignment = Enum.TextXAlignment.Left
+PlayerLabel.Parent = Frame
+
+-- Dropdown
+local Dropdown = Instance.new("TextButton")
+Dropdown.Text = "Choose Player"
+Dropdown.Position = UDim2.new(0, 10, 0, 65)
+Dropdown.Size = UDim2.new(0, 280, 0, 25)
+Dropdown.BackgroundColor3 = Color3.fromRGB(80, 0, 0)
+Dropdown.TextColor3 = Color3.fromRGB(255, 255, 255)
+Dropdown.Font = Enum.Font.Gotham
+Dropdown.TextSize = 14
+Dropdown.Parent = Frame
+
+local UICornerDropdown = Instance.new("UICorner", Dropdown)
+UICornerDropdown.CornerRadius = UDim.new(0, 6)
+
+local SelectedPlayer = nil
+
+Dropdown.MouseButton1Click:Connect(function()
+	local playerList = {}
+	for _, player in pairs(Players:GetPlayers()) do
+		if player ~= Players.LocalPlayer then
+			table.insert(playerList, player.Name)
+		end
+	end
+
+	local dropdownMenu = Instance.new("Frame")
+	dropdownMenu.Size = UDim2.new(0, 280, 0, math.min(#playerList * 25, 150))
+	dropdownMenu.Position = UDim2.new(0, 10, 0, 95)
+	dropdownMenu.BackgroundColor3 = Color3.fromRGB(60, 0, 0)
+	dropdownMenu.Parent = Frame
+	dropdownMenu.Name = "DropdownMenu"
+	dropdownMenu.ClipsDescendants = true
+
+	local dropdownUICorner = Instance.new("UICorner", dropdownMenu)
+	dropdownUICorner.CornerRadius = UDim.new(0, 6)
+
+	for i, name in pairs(playerList) do
+		local option = Instance.new("TextButton")
+		option.Size = UDim2.new(1, 0, 0, 25)
+		option.Position = UDim2.new(0, 0, 0, (i - 1) * 25)
+		option.BackgroundColor3 = Color3.fromRGB(80, 0, 0)
+		option.Text = name
+		option.TextColor3 = Color3.new(1, 1, 1)
+		option.Font = Enum.Font.Gotham
+		option.TextSize = 14
+		option.Parent = dropdownMenu
+
+		option.MouseButton1Click:Connect(function()
+			SelectedPlayer = name
+			Dropdown.Text = "Player: " .. name
+			dropdownMenu:Destroy()
+		end)
+	end
+end)
+
+-- Freeze Toggle
+local FreezeToggle = Instance.new("TextButton")
+FreezeToggle.Text = "Freeze Trade: OFF"
+FreezeToggle.Position = UDim2.new(0, 10, 0, 135)
+FreezeToggle.Size = UDim2.new(0, 280, 0, 30)
+FreezeToggle.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
+FreezeToggle.TextColor3 = Color3.new(1, 1, 1)
+FreezeToggle.Font = Enum.Font.GothamBold
+FreezeToggle.TextSize = 16
+FreezeToggle.Parent = Frame
+
+local UICornerToggle = Instance.new("UICorner", FreezeToggle)
+UICornerToggle.CornerRadius = UDim.new(0, 6)
+
+FreezeToggle.MouseButton1Click:Connect(function()
+	freezeState = not freezeState
+	if freezeState then
+		FreezeToggle.Text = "Freeze Trade: ON"
+	else
+		FreezeToggle.Text = "Freeze Trade: OFF"
+	end
+end)
